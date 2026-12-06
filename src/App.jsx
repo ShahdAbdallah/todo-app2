@@ -47,7 +47,17 @@ function App() {
   }
   
   function EditTask(taskId, newName) {
-    
+    if(newName === null) {
+      return; // User canceled the prompt
+    }
+    if(newName.trim()===""){
+      alert("Please enter a task")
+      return
+    }
+    if(newName.trim().length > 30) {
+      alert("Task name is too long")
+      return
+    }
     const updateTask= tasks.map((task)=> task.id === taskId ?
     {...task, name: newName} : task)
     
