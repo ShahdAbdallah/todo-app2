@@ -1,5 +1,3 @@
-  export const ShowTitle = () => {
-    return (
-      <h1>My Todo List</h1>
-    )
-  }
+export const ShowTitle = () => {
+  return <h1>My Todo List</h1>;
+};
