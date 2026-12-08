@@ -1,5 +1,5 @@
 import { Button } from "./Button.jsx";
-export const ShowTasks = ({ tasks, handleComplete, DeleteTask, EditTask }) => {
+export const ShowTasks = ({ tasks, handleComplete, deleteTask, editTask }) => {
   return (
     <ul>
       {tasks.map((t) => (
@@ -11,9 +11,9 @@ export const ShowTasks = ({ tasks, handleComplete, DeleteTask, EditTask }) => {
             onChange={(event) => handleComplete(t.id, event.target.checked)}
           />
 
-          <Button Event={() => DeleteTask(t.id)} label="Delete" />
+          <Button onClick={() => deleteTask(t.id)} label="Delete" />
           <Button
-            Event={() => EditTask(t.id, prompt("Enter new task name:"))}
+            onClick={() => editTask(t.id, prompt("Enter new task name:"))}
             label="Edit"
           />
         </li>

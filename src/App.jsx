@@ -5,12 +5,14 @@ import { Button } from "./components/Button.jsx";
 import { ShowTasks } from "./components/ShowTasks.jsx";
 import { TaskCounter } from "./components/TaskCounter.jsx";
 import { SearchInput } from "./components/SearchInput.jsx";
-const URL = "https://jsonplaceholder.typicode.com/todos?_limit=10";
+import { URL, MAX_TASK_LENGTH } from "./constants.js";
 function App() {
   const [task, setTask] = useState("");
 
-  const [tasks, setTasks] = useState([]);
-
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem("tasks");
+    return saved ? JSON.parse(saved) : [];
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
@@ -22,8 +24,6 @@ function App() {
   useEffect(() => {
     const saved = localStorage.getItem("tasks");
     if (saved !== null) {
-      const restored = JSON.parse(saved);
-      setTasks(restored);
       return;
     }
 
@@ -41,7 +41,6 @@ function App() {
           completed: task.completed,
         }));
         updateAndSaveTasks(convertedData);
-        console.log(convertedData);
       } catch (error) {
         console.error("Error fetching data:", error);
         setError("Failed to load tasks.");
@@ -54,22 +53,29 @@ function App() {
   }, []);
 
   function addTask() {
-    if (task.trim() === "") {
+    const trimmedTask = task.trim();
+    if (trimmedTask === "") {
       alert("Please enter a task");
+      return;
+    }
+    if (trimmedTask.length > MAX_TASK_LENGTH) {
+      alert(
+        `Task name is too long. Please enter a name with no more than ${MAX_TASK_LENGTH} characters.`,
+      );
       return;
     }
     updateAndSaveTasks([
       ...tasks,
       {
         id: crypto.randomUUID(),
-        name: task,
+        name: trimmedTask,
         completed: false,
       },
     ]);
 
     setTask("");
   }
-  function DeleteTask(TaskId) {
+  function deleteTask(TaskId) {
     const updateTasks = tasks.filter((task) => task.id !== TaskId);
     updateAndSaveTasks(updateTasks);
   }
@@ -82,20 +88,23 @@ function App() {
     updateAndSaveTasks(updateTasks);
   }
 
-  function EditTask(taskId, newName) {
+  function editTask(taskId, newName) {
+    const trimmedName = newName.trim();
     if (newName === null) {
       return;
     }
-    if (newName.trim() === "") {
+    if (trimmedName === "") {
       alert("Please enter a task");
       return;
     }
-    if (newName.trim().length > 30) {
-      alert("Task name is too long");
+    if (trimmedName.length > MAX_TASK_LENGTH) {
+      alert(
+        `Task name is too long. Please enter a name with no more than ${MAX_TASK_LENGTH} characters.`,
+      );
       return;
     }
     const updateTask = tasks.map((task) =>
-      task.id === taskId ? { ...task, name: newName } : task,
+      task.id === taskId ? { ...task, name: trimmedName } : task,
     );
 
     updateAndSaveTasks(updateTask);
@@ -105,16 +114,10 @@ function App() {
     task.name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  console.log(tasks);
-
   return (
     <>
       <ShowTitle />
-      {loading && (
-        <p style={{ color: "red", fontSize: "20px", fontWeight: "bold" }}>
-          Loading...
-        </p>
-      )}
+      {loading && <p>Loading...</p>}
       <>
         {error && (
           <p style={{ color: "red", fontSize: "20px", fontWeight: "bold" }}>
@@ -125,14 +128,13 @@ function App() {
         {!loading && !error && (
           <>
             <TaskInput task={task} setTask={setTask} />
-            <Button Event={addTask} label="Add" />
+            <Button onClick={addTask} label="Add" />
             <SearchInput search={search} setSearch={setSearch} />
-            {/* <p>{task}</p> */}
             <ShowTasks
               tasks={filteredTasks}
               handleComplete={handleComplete}
-              DeleteTask={DeleteTask}
-              EditTask={EditTask}
+              deleteTask={deleteTask}
+              editTask={editTask}
             />
             <TaskCounter tasks={tasks} />
           </>
